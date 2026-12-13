@@ -1,0 +1,3 @@
+# Kopiere diese Datei nach .dev.vars für die lokale Entwicklung (npm run dev).
+FAMILY_PASSWORD=familie
+SESSION_SECRET=lokales-entwicklungs-geheimnis-bitte-aendern

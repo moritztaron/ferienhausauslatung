@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ferienhaus",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "assets": {
+    // Die React-App wird als statische Dateien ausgeliefert; alles unter /api/* geht an den Worker.
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ferienhaus",
+      // Nach `npx wrangler d1 create ferienhaus --location weur` hier die angezeigte ID eintragen.
+      "database_id": "HIER-DATABASE-ID-EINTRAGEN",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Schulferien NRW einmal pro Woche (Montag früh) aktualisieren.
+  "triggers": { "crons": ["17 3 * * 1"] },
+  "routes": [{ "pattern": "alpino.info", "custom_domain": true }]
+  // Secrets (nicht hier eintragen!): FAMILY_PASSWORD, SESSION_SECRET
+  //   npx wrangler secret put FAMILY_PASSWORD
+  //   npx wrangler secret put SESSION_SECRET
+}
