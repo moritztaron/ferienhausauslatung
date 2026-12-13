@@ -39,7 +39,38 @@ Gemeinsamer Belegungskalender für das Ferienhaus der Familie, gehostet auf Clou
 | Schulferien | [OpenHolidays API](https://www.openholidaysapi.org), wöchentlich per Cron aktualisiert und in D1 zwischengespeichert |
 | Feiertage | werden lokal berechnet (Osterformel) |
 
-## Einmalige Einrichtung auf Cloudflare
+## Einmalige Einrichtung auf Cloudflare – nur im Browser (empfohlen)
+
+Kein Programm nötig, alles passiert auf github.com und dash.cloudflare.com.
+
+1. **Datenbank anlegen:** Cloudflare-Dashboard → *Storage & Databases* → *D1 SQL Database* → *Create Database*.
+   Name: `ferienhaus`, Location: *Western Europe*. Danach die angezeigte **Database ID** kopieren.
+2. **ID eintragen:** Auf GitHub `wrangler.jsonc` öffnen → Stift-Symbol (*Edit*) → `HIER-DATABASE-ID-EINTRAGEN`
+   durch die kopierte ID ersetzen (Anführungszeichen bleiben stehen) → *Commit changes*.
+3. **Worker aus GitHub anlegen:** Cloudflare-Dashboard → *Workers & Pages* → *Create* → *Import a repository* →
+   GitHub verbinden → Repository `ferienhausauslatung` wählen. Einstellungen:
+   - Project name: `ferienhaus` (muss genau so heißen)
+   - Build command: `npm run build`
+   - Deploy command: `npm run deploy:cf`
+
+   → *Deploy*. Der erste Durchlauf dauert 1–3 Minuten.
+4. **Passwörter setzen:** *Workers & Pages* → `ferienhaus` → *Settings* → *Variables and Secrets* → *Add*,
+   Typ jeweils **Secret**:
+   - `FAMILY_PASSWORD` – das Familien-Passwort
+   - `SESSION_SECRET` – eine lange, zufällige Zeichenfolge (mind. 16 Zeichen, z. B. aus dem Passwort-Manager),
+     die niemand kennen muss
+5. **Fertig:** https://alpino.info öffnen und mit dem Familien-Passwort anmelden.
+
+Wenn etwas hakt:
+- Build schlägt bei `d1 migrations` fehl (fehlende Berechtigung): Im D1-Dashboard die Datenbank `ferienhaus` →
+  *Console* öffnen, den Inhalt von `migrations/0001_init.sql` einfügen und ausführen. Dann in den Build-Einstellungen
+  den Deploy command auf `npx wrangler deploy` ändern und neu deployen.
+- Domain verbindet sich nicht: *Workers & Pages* → `ferienhaus` → *Settings* → *Domains & Routes* → *Add* →
+  *Custom domain* → `alpino.info`.
+
+Danach wird jeder Push auf `main` automatisch veröffentlicht.
+
+## Alternative: Einrichtung über das Terminal
 
 Voraussetzungen: [Node.js](https://nodejs.org) 22 oder neuer, ein (kostenloses) Cloudflare-Konto und die Domain
 `alpino.info` als Zone im selben Cloudflare-Konto (beim Kauf über Cloudflare Registrar ist das automatisch so).
@@ -98,14 +129,9 @@ cd ferienhausauslatung && npm install
 5. **Fertig:** https://alpino.info öffnen, mit dem Familien-Passwort anmelden und als Erstes die Namen der
    Familienmitglieder anlegen (bei „Wer bist du?“ oder unter *Einstellungen*).
 
-### Optional: automatisch veröffentlichen bei jedem Push
-
-Im Cloudflare-Dashboard: *Workers & Pages* → `ferienhaus` → *Settings* → *Builds* → GitHub-Repository verbinden.
-
-- Build command: `npm run build`
-- Deploy command: `npm run deploy:cf`
-
-Danach wird jeder Push auf `main` automatisch veröffentlicht (inklusive neuer Datenbank-Migrationen).
+Optional lässt sich danach unter *Workers & Pages* → `ferienhaus` → *Settings* → *Builds* das GitHub-Repository
+verbinden (Build command `npm run build`, Deploy command `npm run deploy:cf`), damit jeder Push automatisch
+veröffentlicht wird.
 
 ## Im Alltag
 
