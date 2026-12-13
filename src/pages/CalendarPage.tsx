@@ -27,13 +27,14 @@ export function CalendarPage() {
     setParams(next, { replace: true });
   };
 
+  // Einen Tag Puffer vorne, damit auch Abreisen am ersten sichtbaren Tag geladen werden
   const range =
     view === "month"
       ? (() => {
           const { first, last } = monthGridRange(month);
-          return { from: first, to: addDays(last, 1) };
+          return { from: addDays(first, -1), to: addDays(last, 1) };
         })()
-      : { from: `${year}-01-01`, to: `${year + 1}-01-01` };
+      : { from: `${year - 1}-12-31`, to: `${year + 1}-01-01` };
 
   const bookingsQ = useApi<Booking[]>(`/api/bookings?from=${range.from}&to=${range.to}`);
   const holidaysQ = useApi<HolidayData>(`/api/holidays?from=${range.from}&to=${range.to}`);

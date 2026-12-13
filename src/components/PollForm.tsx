@@ -3,7 +3,7 @@ import { addDays, addMonths, isISODate, todayISO } from "../../shared/dates";
 import type { PollSummary } from "../../shared/types";
 import { api, errorMessage } from "../lib/api";
 import { useFamily } from "../lib/family";
-import { Button, ErrorBox, Field, inputClass, Modal } from "./ui";
+import { Button, ErrorBox, Field, inputClass, Modal, NumberStepper } from "./ui";
 
 export function PollForm({ poll, onClose, onSaved }: { poll?: PollSummary; onClose(): void; onSaved(p: PollSummary): void }) {
   const { me } = useFamily();
@@ -59,15 +59,8 @@ export function PollForm({ poll, onClose, onSaved }: { poll?: PollSummary; onClo
             <input type="date" required min={rangeStart ? addDays(rangeStart, 1) : undefined} className={inputClass} value={rangeEnd} onChange={(e) => setRangeEnd(e.target.value)} />
           </Field>
         </div>
-        <Field label="Gewünschte Anzahl Nächte" hint="Für die automatischen Terminvorschläge – Gäste können das ändern.">
-          <input
-            type="number"
-            min={1}
-            max={60}
-            className={`${inputClass} max-w-24`}
-            value={desiredNights}
-            onChange={(e) => setDesiredNights(Math.max(1, Math.min(60, Number(e.target.value) || 1)))}
-          />
+        <Field label="Gewünschte Anzahl Nächte" hint="Für die automatischen Terminvorschläge – Gäste können das ändern." asGroup>
+          <NumberStepper label="Gewünschte Anzahl Nächte" value={desiredNights} onChange={setDesiredNights} min={1} max={60} />
         </Field>
         <ErrorBox>{error}</ErrorBox>
         <div className="flex justify-end gap-2">

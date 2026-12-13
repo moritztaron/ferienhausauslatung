@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { XIcon } from "./Icons";
 
 type Variant = "primary" | "secondary" | "danger" | "ghost";
@@ -29,13 +29,81 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
   return <section className={`rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-200 sm:p-5 ${className}`}>{children}</section>;
 }
 
-export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
+export function Field({
+  label,
+  children,
+  hint,
+  asGroup = false,
+}: {
+  label: string;
+  children: ReactNode;
+  hint?: string;
+  /** Für Felder mit mehreren Bedienelementen (z. B. NumberStepper): kein <label>-Element verwenden. */
+  asGroup?: boolean;
+}) {
+  const Tag = asGroup ? "div" : "label";
   return (
-    <label className="block">
+    <Tag className="block">
       <span className="mb-1 block text-sm font-medium text-stone-700">{label}</span>
       {children}
       {hint && <span className="mt-1 block text-xs text-stone-500">{hint}</span>}
-    </label>
+    </Tag>
+  );
+}
+
+/**
+ * Zahlenfeld mit − / + Knöpfen. Funktioniert auch auf dem Handy (dort fehlen die Pfeile normaler Zahlenfelder)
+ * und lässt sich beim Tippen komplett leeren; erst beim Verlassen wird auf min/max begrenzt.
+ */
+export function NumberStepper({
+  value,
+  onChange,
+  min,
+  max,
+  label,
+}: {
+  value: number;
+  onChange(value: number): void;
+  min: number;
+  max: number;
+  label: string;
+}) {
+  const [text, setText] = useState(String(value));
+  useEffect(() => setText(String(value)), [value]);
+
+  const clamp = (n: number) => Math.min(max, Math.max(min, Math.round(n)));
+  const commit = (n: number) => {
+    const next = clamp(n);
+    setText(String(next));
+    if (next !== value) onChange(next);
+  };
+
+  const btn =
+    "flex w-11 items-center justify-center text-xl font-medium text-stone-700 hover:bg-stone-100 active:bg-stone-200 disabled:text-stone-300 disabled:hover:bg-transparent";
+  return (
+    <div className="inline-flex h-10 overflow-hidden rounded-lg bg-white ring-1 ring-stone-300 focus-within:ring-2 focus-within:ring-teal-600">
+      <button type="button" className={btn} aria-label={`${label}: weniger`} disabled={value <= min} onClick={() => commit(value - 1)}>
+        −
+      </button>
+      <input
+        type="text"
+        inputMode="numeric"
+        pattern="[0-9]*"
+        aria-label={label}
+        value={text}
+        onFocus={(e) => e.target.select()}
+        onChange={(e) => {
+          const t = e.target.value.replace(/\D/g, "").slice(0, String(max).length);
+          setText(t);
+          if (t !== "" && Number(t) >= min && Number(t) <= max) onChange(Number(t));
+        }}
+        onBlur={() => commit(text === "" ? value : Number(text))}
+        className="w-12 border-x border-stone-200 text-center text-base text-stone-900 focus:outline-none sm:text-sm"
+      />
+      <button type="button" className={btn} aria-label={`${label}: mehr`} disabled={value >= max} onClick={() => commit(value + 1)}>
+        +
+      </button>
+    </div>
   );
 }
 

@@ -5,7 +5,7 @@ import { api, errorMessage } from "../lib/api";
 import { useFamily } from "../lib/family";
 import { fmtRange, fmtTimestamp, nightsLabel } from "../lib/format";
 import { TrashIcon, WarnIcon } from "./Icons";
-import { Button, ErrorBox, Field, inputClass, Modal } from "./ui";
+import { Button, ErrorBox, Field, inputClass, Modal, NumberStepper } from "./ui";
 
 export interface BookingDraft {
   startDate: string;
@@ -155,15 +155,8 @@ export function BookingDialog({
           </div>
         </fieldset>
 
-        <Field label="Personen (inkl. dir)">
-          <input
-            type="number"
-            min={1}
-            max={99}
-            className={inputClass}
-            value={persons}
-            onChange={(e) => setPersons(Math.max(1, Math.min(99, Number(e.target.value) || 1)))}
-          />
+        <Field label="Personen (inkl. dir)" asGroup>
+          <NumberStepper label="Personen (inkl. dir)" value={persons} onChange={setPersons} min={1} max={99} />
         </Field>
         <Field label="Notiz (optional)">
           <textarea

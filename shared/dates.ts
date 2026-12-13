@@ -84,3 +84,24 @@ export function occupiedNights(
   }
   return result;
 }
+
+/**
+ * Was an einem Tag los ist – für die Darstellung als Tageszelle:
+ * - through: Aufenthalte, die über den ganzen Tag gehen (Anreise vorher, Abreise nachher)
+ * - arrivals: Aufenthalte mit Anreise an diesem Tag
+ * - departures: Aufenthalte mit Abreise an diesem Tag
+ */
+export function bookingsOnDay<B extends { startDate: string; endDate: string }>(
+  bookings: ReadonlyArray<B>,
+  day: string,
+): { through: B[]; arrivals: B[]; departures: B[] } {
+  const through: B[] = [];
+  const arrivals: B[] = [];
+  const departures: B[] = [];
+  for (const b of bookings) {
+    if (b.startDate < day && b.endDate > day) through.push(b);
+    else if (b.startDate === day) arrivals.push(b);
+    else if (b.endDate === day) departures.push(b);
+  }
+  return { through, arrivals, departures };
+}

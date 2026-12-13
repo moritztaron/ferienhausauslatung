@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, diffDays, eachDay, isISODate, nightsOverlap, occupiedNights, todayISO } from "../shared/dates";
+import { addDays, bookingsOnDay, diffDays, eachDay, isISODate, nightsOverlap, occupiedNights, todayISO } from "../shared/dates";
 import { easterSunday, nrwPublicHolidays, publicHolidaysBetween } from "../shared/publicHolidays";
 import { suggestWindows } from "../shared/suggest";
 
@@ -23,6 +23,16 @@ describe("Datumslogik", () => {
     // Wechseltag: A reist am 13. ab, B am 13. an → keine Überschneidung
     expect(nightsOverlap("2026-07-10", "2026-07-13", "2026-07-13", "2026-07-15")).toBe(false);
     expect(nightsOverlap("2026-07-10", "2026-07-13", "2026-07-12", "2026-07-15")).toBe(true);
+  });
+
+  it("ordnet An-, Abreise- und volle Tage zu (29.01.–31.01.)", () => {
+    const stay = { startDate: "2027-01-29", endDate: "2027-01-31" };
+    const next = { startDate: "2027-01-31", endDate: "2027-02-02" };
+    expect(bookingsOnDay([stay], "2027-01-28")).toEqual({ through: [], arrivals: [], departures: [] });
+    expect(bookingsOnDay([stay], "2027-01-29")).toEqual({ through: [], arrivals: [stay], departures: [] });
+    expect(bookingsOnDay([stay], "2027-01-30")).toEqual({ through: [stay], arrivals: [], departures: [] });
+    // Abreisetag ist sichtbar – und am Wechseltag gleichzeitig Anreise des nächsten Aufenthalts
+    expect(bookingsOnDay([stay, next], "2027-01-31")).toEqual({ through: [], arrivals: [next], departures: [stay] });
   });
 
   it("liefert das heutige Datum in deutscher Zeit", () => {

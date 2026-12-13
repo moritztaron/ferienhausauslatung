@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { addDays, eachDay, endOfMonth, startOfMonth, todayISO, weekdayMon0 } from "../../shared/dates";
 import type { Booking } from "../../shared/types";
+import { fmtLong } from "../lib/format";
 import type { HolidayIndex } from "../lib/holidays";
 
 export const WEEKDAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
@@ -102,6 +103,7 @@ export function MonthGrid({
                     key={day}
                     type="button"
                     onClick={() => onDayClick(day)}
+                    aria-label={[fmtLong(day), pub, school].filter(Boolean).join(" · ")}
                     title={[pub, school].filter(Boolean).join(" · ") || undefined}
                     className={`relative flex flex-col items-stretch border-r border-stone-100 px-1 pt-1 text-left last:border-r-0 hover:bg-teal-50/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-inset ${
                       school ? "bg-sky-50" : ""

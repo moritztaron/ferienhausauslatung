@@ -20,7 +20,10 @@
   ],
   // Schulferien NRW einmal pro Woche (Montag früh) aktualisieren.
   "triggers": { "crons": ["17 3 * * 1"] },
-  "routes": [{ "pattern": "alpino.info", "custom_domain": true }]
+  "routes": [
+    { "pattern": "alpino.info", "custom_domain": true },
+    { "pattern": "www.alpino.info", "custom_domain": true }
+  ]
   // Secrets (nicht hier eintragen!): FAMILY_PASSWORD, SESSION_SECRET
   //   npx wrangler secret put FAMILY_PASSWORD
   //   npx wrangler secret put SESSION_SECRET

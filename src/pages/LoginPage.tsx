@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { LockIcon } from "../components/Icons";
+import { useId, useState, type FormEvent } from "react";
+import { EyeIcon, EyeOffIcon, LockIcon } from "../components/Icons";
 import { Button, ErrorBox, inputClass } from "../components/ui";
 import { errorMessage } from "../lib/api";
 import { SITE_NAME } from "../lib/config";
@@ -14,7 +14,9 @@ export function PasswordForm({
   onSubmit(password: string): Promise<void>;
 }) {
   const [password, setPassword] = useState("");
+  const [visible, setVisible] = useState(false);
   const [error, setError] = useState("");
+  const inputId = useId();
   const [busy, setBusy] = useState(false);
 
   async function submit(e: FormEvent) {
@@ -39,20 +41,36 @@ export function PasswordForm({
             <p className="mt-1 text-sm text-stone-600">{subtitle}</p>
           </div>
         </div>
-        <label className="block">
-          <span className="mb-1 flex items-center gap-1.5 text-sm font-medium text-stone-700">
+        <div>
+          <label htmlFor={inputId} className="mb-1 flex items-center gap-1.5 text-sm font-medium text-stone-700">
             <LockIcon className="text-stone-500" /> Passwort
-          </span>
-          <input
-            type="password"
-            autoComplete="current-password"
-            autoFocus
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className={inputClass}
-          />
-        </label>
+          </label>
+          <div className="relative">
+            <input
+              id={inputId}
+              type={visible ? "text" : "password"}
+              autoComplete="current-password"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              autoFocus
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={`${inputClass} pr-11`}
+            />
+            <button
+              type="button"
+              onClick={() => setVisible((v) => !v)}
+              aria-label={visible ? "Eingabe verbergen" : "Eingabe anzeigen"}
+              aria-pressed={visible}
+              title={visible ? "Eingabe verbergen" : "Eingabe anzeigen"}
+              className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-stone-500 hover:text-stone-800"
+            >
+              {visible ? <EyeOffIcon /> : <EyeIcon />}
+            </button>
+          </div>
+        </div>
         <ErrorBox>{error}</ErrorBox>
         <Button type="submit" disabled={busy || !password} className="w-full">
           {busy ? "Prüfe …" : "Anmelden"}

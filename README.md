@@ -1,6 +1,7 @@
 # Alpino – Ferienhaus-Kalender
 
-Gemeinsamer Belegungskalender für das Ferienhaus der Familie, gehostet auf Cloudflare unter **https://alpino.info**.
+Gemeinsamer Belegungskalender für das Ferienhaus der Familie, gehostet auf Cloudflare unter **https://alpino.info**
+(auch erreichbar über https://www.alpino.info).
 
 ## Was die Seite kann
 
@@ -65,8 +66,9 @@ Wenn etwas hakt:
 - Build schlägt bei `d1 migrations` fehl (fehlende Berechtigung): Im D1-Dashboard die Datenbank `ferienhaus` →
   *Console* öffnen, den Inhalt von `migrations/0001_init.sql` einfügen und ausführen. Dann in den Build-Einstellungen
   den Deploy command auf `npx wrangler deploy` ändern und neu deployen.
-- Domain verbindet sich nicht: *Workers & Pages* → `ferienhaus` → *Settings* → *Domains & Routes* → *Add* →
-  *Custom domain* → `alpino.info`.
+- Domain lädt nicht: Beim ersten Mal braucht Cloudflare einige Minuten für DNS und Zertifikat. Hilft das nicht:
+  *Workers & Pages* → `ferienhaus` → *Settings* → *Domains & Routes* → *Add* → *Custom domain* → `alpino.info`
+  (bzw. `www.alpino.info`).
 
 Danach wird jeder Push auf `main` automatisch veröffentlicht.
 
@@ -122,9 +124,9 @@ cd ferienhausauslatung && npm install
    npm run deploy
    ```
 
-   Die Domain `alpino.info` ist in `wrangler.jsonc` als *Custom Domain* eingetragen und wird dabei automatisch verknüpft
-   (DNS-Eintrag und Zertifikat legt Cloudflare selbst an). Soll auch `www.alpino.info` funktionieren, in `wrangler.jsonc`
-   unter `routes` einen zweiten Eintrag `{ "pattern": "www.alpino.info", "custom_domain": true }` ergänzen.
+   Die Domains `alpino.info` und `www.alpino.info` sind in `wrangler.jsonc` als *Custom Domains* eingetragen und
+   werden dabei automatisch verknüpft (DNS-Eintrag und Zertifikat legt Cloudflare selbst an – das kann beim ersten
+   Mal einige Minuten dauern).
 
 5. **Fertig:** https://alpino.info öffnen, mit dem Familien-Passwort anmelden und als Erstes die Namen der
    Familienmitglieder anlegen (bei „Wer bist du?“ oder unter *Einstellungen*).

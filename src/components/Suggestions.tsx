@@ -4,7 +4,7 @@ import { suggestWindows, type Suggestion } from "../../shared/suggest";
 import { LEVELS, type PollView } from "../../shared/types";
 import { fmtRange, nightsLabel } from "../lib/format";
 import { LEVEL_STYLE } from "../lib/levels";
-import { Button, inputClass } from "./ui";
+import { Button, NumberStepper } from "./ui";
 
 export function Suggestions({ view, onTakeOver }: { view: PollView; onTakeOver?: (s: Suggestion) => void }) {
   const maxNights = Math.max(1, diffDays(view.poll.rangeStart, view.poll.rangeEnd));
@@ -23,19 +23,10 @@ export function Suggestions({ view, onTakeOver }: { view: PollView; onTakeOver?:
 
   return (
     <div className="space-y-3">
-      <label className="flex items-center gap-2 text-sm">
+      <div className="flex items-center gap-3 text-sm">
         <span className="font-medium text-stone-700">Wie viele Nächte?</span>
-        <span className="w-20">
-          <input
-          type="number"
-          min={1}
-          max={Math.min(60, maxNights)}
-          value={nights}
-          onChange={(e) => setNights(Math.max(1, Math.min(Math.min(60, maxNights), Number(e.target.value) || 1)))}
-            className={inputClass}
-          />
-        </span>
-      </label>
+        <NumberStepper label="Wie viele Nächte?" value={nights} onChange={setNights} min={1} max={Math.min(60, maxNights)} />
+      </div>
       {list.length === 0 && (
         <p className="text-sm text-stone-600">
           {view.participants.length === 0
