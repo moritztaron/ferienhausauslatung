@@ -14,7 +14,7 @@
       "binding": "DB",
       "database_name": "ferienhaus",
       // Nach `npx wrangler d1 create ferienhaus --location weur` hier die angezeigte ID eintragen.
-      "database_id": "HIER-DATABASE-ID-EINTRAGEN",
+      "database_id": "c80440aa-732e-4f93-9887-61e9e24ae585",
       "migrations_dir": "migrations"
     }
   ],
