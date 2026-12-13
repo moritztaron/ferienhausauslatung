@@ -9,7 +9,7 @@ import { Button, ColorDot, ErrorBox } from "../components/ui";
 import { YearOverview } from "../components/YearOverview";
 import { useFamily } from "../lib/family";
 import { fmt, fmtShort } from "../lib/format";
-import { emptyHolidays, indexHolidays } from "../lib/holidays";
+import { DAY_TINT, emptyHolidays, indexHolidays } from "../lib/holidays";
 import { useApi } from "../lib/useApi";
 
 type View = "month" | "year";
@@ -148,7 +148,13 @@ export function CalendarPage() {
           <span className="inline-block h-3 w-5 rounded bg-sky-200" /> Schulferien NRW
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="font-bold text-red-600">12</span> Feiertag NRW
+          <span className="inline-block h-3 w-5 rounded" style={{ backgroundColor: DAY_TINT.dayOff }} /> Wochenende
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="rounded px-1 font-bold text-red-600" style={{ backgroundColor: DAY_TINT.dayOff }}>
+            12
+          </span>{" "}
+          Feiertag NRW
         </span>
       </div>
 

@@ -3,7 +3,7 @@ import { addMonths, eachDay, startOfMonth } from "../../shared/dates";
 import { LEVELS, type Level, type Participant, type PollView } from "../../shared/types";
 import { api, errorMessage } from "../lib/api";
 import { fmt, fmtShort } from "../lib/format";
-import type { HolidayIndex } from "../lib/holidays";
+import { DAY_OFF_SHADE, isDayOff, type HolidayIndex } from "../lib/holidays";
 import { LEVEL_STYLE } from "../lib/levels";
 import { monthGridRange, WEEKDAYS } from "./MonthGrid";
 import { Button, ErrorBox, inputClass } from "./ui";
@@ -103,7 +103,13 @@ function PaintCalendar({
                     className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-md text-sm font-medium ring-1 transition-colors ${
                       outside ? "cursor-default text-stone-300 ring-transparent" : "ring-stone-200 hover:ring-2 hover:ring-teal-600"
                     } ${anchor === d ? "ring-2 ring-teal-700" : ""}`}
-                    style={style ? { backgroundColor: style.bg, color: style.fg } : { backgroundColor: outside ? undefined : "#fff" }}
+                    style={
+                      style
+                        ? { backgroundColor: style.bg, color: style.fg }
+                        : outside
+                          ? undefined
+                          : { backgroundColor: "#fff", backgroundImage: isDayOff(holidays, d) ? DAY_OFF_SHADE : undefined }
+                    }
                   >
                     {isOccupied && !outside && <span className="occupied-pattern pointer-events-none absolute inset-0" />}
                     {school && !outside && <span className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-sky-400" />}
@@ -291,8 +297,8 @@ export function AvailabilityEditor({
       <PaintCalendar view={view} holidays={holidays} answers={answers} anchor={anchor} onTap={onTap} onDrag={(d) => !readOnly && paint(d, d)} />
 
       <p className="text-xs text-stone-500">
-        Markiere alle Tage, an denen du da sein könntest – inklusive An- und Abreisetag. Schraffierte Tage: Haus ist belegt. Blauer Strich: Schulferien NRW,
-        rote Zahl: Feiertag.
+        Markiere alle Tage, an denen du da sein könntest – inklusive An- und Abreisetag. Schraffierte Tage: Haus ist belegt. Grau: Wochenende
+        und Feiertage (rote Zahl). Blauer Strich: Schulferien NRW.
       </p>
 
       {!readOnly && (

@@ -1,7 +1,7 @@
 import { eachDay, weekdayMon0 } from "../../shared/dates";
 import { LEVELS, type PollView } from "../../shared/types";
 import { fmt, fmtShort } from "../lib/format";
-import type { HolidayIndex } from "../lib/holidays";
+import { DAY_OFF_SHADE, isDayOff, type HolidayIndex } from "../lib/holidays";
 import { LEVEL_STYLE } from "../lib/levels";
 import { TrashIcon } from "./Icons";
 
@@ -53,7 +53,8 @@ export function PollMatrix({
                   title={[fmtShort(d), pub, school].filter(Boolean).join(" · ")}
                   className={`w-7 min-w-7 rounded-sm pt-0.5 font-normal ${school ? "border-t-4 border-sky-400" : "border-t-4 border-transparent"} ${
                     pub ? "font-bold text-red-600" : weekend ? "text-stone-900" : "text-stone-500"
-                  } ${weekend ? "bg-stone-100" : ""}`}
+                  }`}
+                  style={isDayOff(holidays, d) ? { backgroundImage: DAY_OFF_SHADE } : undefined}
                 >
                   <div className="text-[10px]">{WD[weekdayMon0(d)]}</div>
                   <div>{Number(d.slice(8))}</div>

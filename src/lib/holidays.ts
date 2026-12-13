@@ -1,4 +1,4 @@
-import { eachDay } from "../../shared/dates";
+import { eachDay, weekdayMon0 } from "../../shared/dates";
 import type { HolidayData } from "../../shared/types";
 
 export interface HolidayIndex {
@@ -23,4 +23,25 @@ export function indexHolidays(data: HolidayData): HolidayIndex {
     schoolName: (d) => school.get(d),
     schoolStart: (d) => starts.has(d),
   };
+}
+
+/** Wochenende oder Feiertag: Diese Tage werden grau hinterlegt. */
+export function isDayOff(holidays: HolidayIndex, date: string): boolean {
+  return weekdayMon0(date) >= 5 || holidays.publicName(date) !== undefined;
+}
+
+/**
+ * Graue Lasur für Wochenenden und Feiertage. Sie liegt als background-image über der
+ * Grundfarbe (weiß, Schulferien-Blau, Auswahl), sodass beides erkennbar bleibt.
+ */
+export const DAY_OFF_SHADE = "linear-gradient(rgb(68 64 60 / 0.1), rgb(68 64 60 / 0.1))";
+
+/** Feste Farben für die kleinen Tageszellen der Jahresansicht. */
+export const DAY_TINT = { dayOff: "#e7e5e4", school: "#e0f2fe", both: "#ccdbe5" } as const;
+
+export function dayTint(dayOff: boolean, school: boolean): string | undefined {
+  if (dayOff && school) return DAY_TINT.both;
+  if (dayOff) return DAY_TINT.dayOff;
+  if (school) return DAY_TINT.school;
+  return undefined;
 }

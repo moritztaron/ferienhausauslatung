@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { addDays, eachDay, endOfMonth, startOfMonth, todayISO, weekdayMon0 } from "../../shared/dates";
 import type { Booking } from "../../shared/types";
 import { fmtLong } from "../lib/format";
-import type { HolidayIndex } from "../lib/holidays";
+import { DAY_OFF_SHADE, isDayOff, type HolidayIndex } from "../lib/holidays";
 
 export const WEEKDAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 
@@ -82,7 +82,7 @@ export function MonthGrid({
     <div className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-stone-200">
       <div className="grid grid-cols-7 border-b border-stone-200 bg-stone-50 text-center text-xs font-medium text-stone-500">
         {WEEKDAYS.map((d, i) => (
-          <div key={d} className={`py-1.5 ${i >= 5 ? "text-stone-700" : ""}`}>
+          <div key={d} className={`py-1.5 ${i >= 5 ? "text-stone-700" : ""}`} style={i >= 5 ? { backgroundImage: DAY_OFF_SHADE } : undefined}>
             {d}
           </div>
         ))}
@@ -98,6 +98,7 @@ export function MonthGrid({
                 const school = holidays.schoolName(day);
                 const showSchoolLabel = school && (holidays.schoolStart(day) || weekdayMon0(day) === 0 || day.slice(8) === "01");
                 const selected = selectionStart === day;
+                const dayOff = isDayOff(holidays, day);
                 return (
                   <button
                     key={day}
@@ -105,6 +106,7 @@ export function MonthGrid({
                     onClick={() => onDayClick(day)}
                     aria-label={[fmtLong(day), pub, school].filter(Boolean).join(" · ")}
                     title={[pub, school].filter(Boolean).join(" · ") || undefined}
+                    style={dayOff ? { backgroundImage: DAY_OFF_SHADE } : undefined}
                     className={`relative flex flex-col items-stretch border-r border-stone-100 px-1 pt-1 text-left last:border-r-0 hover:bg-teal-50/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-inset ${
                       school ? "bg-sky-50" : ""
                     } ${selected ? "bg-teal-100 ring-2 ring-teal-600 ring-inset" : ""}`}

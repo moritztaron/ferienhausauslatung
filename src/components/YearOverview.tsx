@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { addMonths, bookingsOnDay, eachDay, todayISO } from "../../shared/dates";
 import type { Booking } from "../../shared/types";
 import { fmt, fmtShort } from "../lib/format";
-import type { HolidayIndex } from "../lib/holidays";
+import { dayTint, isDayOff, type HolidayIndex } from "../lib/holidays";
 import { monthGridRange, WEEKDAYS } from "./MonthGrid";
 
 const colorOf = (b: Booking) => (b.status === "confirmed" ? b.memberColor : `${b.memberColor}66`);
@@ -74,7 +74,7 @@ export function YearOverview({
                   if (d.slice(0, 7) !== key) return <div key={d} />;
                   const pub = holidays.publicName(d);
                   const school = holidays.schoolName(d);
-                  const { style, full, title } = dayStyle(bookings, d, school ? "#e0f2fe" : undefined);
+                  const { style, full, title } = dayStyle(bookings, d, dayTint(isDayOff(holidays, d), Boolean(school)));
                   const half = !full && title.length > 0;
                   return (
                     <div
