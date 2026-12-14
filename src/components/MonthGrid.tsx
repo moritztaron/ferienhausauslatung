@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { hatch, memberTextColor } from "../../shared/colors";
 import { addDays, eachDay, endOfMonth, startOfMonth, todayISO, weekdayMon0 } from "../../shared/dates";
 import type { Booking } from "../../shared/types";
 import { fmtLong } from "../lib/format";
@@ -48,12 +49,9 @@ function weekSegments(bookings: Booking[], monday: string): { segments: Segment[
 }
 
 function barStyle(b: Booking): CSSProperties {
-  if (b.status === "confirmed") return { backgroundColor: b.memberColor, color: "#fff" };
-  return {
-    backgroundImage: `repeating-linear-gradient(135deg, ${b.memberColor}33 0 6px, ${b.memberColor}14 6px 12px)`,
-    color: b.memberColor,
-    boxShadow: `inset 0 0 0 1.5px ${b.memberColor}`,
-  };
+  if (b.status === "confirmed") return { background: b.memberColor, color: memberTextColor(b.memberColor, b.memberTextColor) };
+  // Geplant: deutlich schraffiert; der Name steht auf einem hellen Schild (siehe unten), damit er lesbar bleibt.
+  return { background: hatch(b.memberColor, 4), boxShadow: `inset 0 0 0 1.5px ${b.memberColor}` };
 }
 
 export function MonthGrid({
@@ -150,7 +148,7 @@ export function MonthGrid({
                   style={{ gridColumn: `${s.startCol + 1} / ${s.endCol + 1}`, gridRow: s.lane + 1, ...barStyle(s.booking) }}
                   title={`${s.booking.memberName}${s.booking.status === "tentative" ? " (geplant)" : ""} · ${s.booking.persons} Pers.${s.booking.note ? ` · ${s.booking.note}` : ""}`}
                 >
-                  <span className="truncate">
+                  <span className={`truncate ${s.booking.status === "tentative" ? "rounded-full bg-white/90 px-1.5 py-0.5 text-stone-800" : ""}`}>
                     {s.booking.memberName}
                     {s.booking.status === "tentative" ? " ?" : ""}
                     {s.booking.persons > 1 ? ` · ${s.booking.persons}` : ""}

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { memberTextColor } from "../../shared/colors";
 import type { HolidayStatus, Member } from "../../shared/types";
 import { nextColor } from "../components/MemberPicker";
 import { Button, Card, ErrorBox, inputClass } from "../components/ui";
@@ -10,8 +11,11 @@ import { useApi } from "../lib/useApi";
 function MemberRow({ member, onChanged }: { member: Member; onChanged(): Promise<void> }) {
   const [name, setName] = useState(member.name);
   const [color, setColor] = useState(member.color);
+  /** null = Schriftfarbe automatisch */
+  const [textColor, setTextColor] = useState<string | null>(member.textColor);
   const [error, setError] = useState("");
-  const changed = name !== member.name || color !== member.color;
+  const changed = name !== member.name || color !== member.color || textColor !== member.textColor;
+  const effectiveText = memberTextColor(color, textColor);
 
   async function patch(body: Partial<Member>) {
     setError("");
@@ -24,24 +28,60 @@ function MemberRow({ member, onChanged }: { member: Member; onChanged(): Promise
   }
 
   return (
-    <li className="space-y-1 py-2">
+    <li className="space-y-2 py-3">
       <div className="flex items-center gap-2">
         <input
-          type="color"
-          value={color}
-          onChange={(e) => setColor(e.target.value)}
-          className="h-9 w-10 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
-          aria-label={`Farbe von ${member.name}`}
+          className={`${inputClass} ${member.active ? "" : "text-stone-400"}`}
+          value={name}
+          maxLength={40}
+          aria-label={`Name von ${member.name}`}
+          onChange={(e) => setName(e.target.value)}
         />
-        <input className={`${inputClass} ${member.active ? "" : "text-stone-400"}`} value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
         {changed && (
-          <Button onClick={() => patch({ name, color })} disabled={!name.trim()}>
+          <Button onClick={() => patch({ name, color, textColor })} disabled={!name.trim()}>
             Speichern
           </Button>
         )}
         <Button variant="ghost" className="shrink-0 text-xs" onClick={() => patch({ active: !member.active })}>
           {member.active ? "Ausblenden" : "Aktivieren"}
         </Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-stone-600">
+        <label className="flex cursor-pointer items-center gap-1.5">
+          <input
+            type="color"
+            value={color}
+            onChange={(e) => setColor(e.target.value)}
+            className="h-8 w-9 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
+            aria-label={`Farbe von ${member.name}`}
+          />
+          Farbe
+        </label>
+        <label className="flex cursor-pointer items-center gap-1.5">
+          <input
+            type="color"
+            value={effectiveText}
+            onChange={(e) => setTextColor(e.target.value)}
+            className="h-8 w-9 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
+            aria-label={`Schriftfarbe von ${member.name}`}
+          />
+          Schrift
+        </label>
+        {textColor === null ? (
+          <span className="text-xs text-stone-400">automatisch</span>
+        ) : (
+          <button type="button" className="text-xs font-medium text-teal-700 underline" onClick={() => setTextColor(null)}>
+            Automatisch
+          </button>
+        )}
+        <span
+          className="ml-auto max-w-[10rem] truncate rounded-full px-2.5 py-1 text-[11px] leading-none font-semibold"
+          style={{ backgroundColor: color, color: effectiveText }}
+          title="Vorschau im Kalender"
+          data-testid={`vorschau-${member.id}`}
+        >
+          {name.trim() || member.name} · 3
+        </span>
       </div>
       <ErrorBox>{error}</ErrorBox>
     </li>
@@ -88,11 +128,12 @@ export function SettingsPage() {
       <Card>
         <h2 className="mb-1 text-lg font-semibold">Familienmitglieder</h2>
         <p className="mb-2 text-sm text-stone-600">
-          Ausgeblendete Personen erscheinen nicht mehr in der Auswahl, ihre Einträge bleiben erhalten.
+          Farbe und Schriftfarbe bestimmen, wie die Aufenthalte im Kalender aussehen. Ausgeblendete Personen erscheinen nicht mehr in der
+          Auswahl, ihre Einträge bleiben erhalten.
         </p>
         <ul className="divide-y divide-stone-100">
           {members.map((m) => (
-            <MemberRow key={`${m.id}-${m.name}-${m.color}-${m.active}`} member={m} onChanged={reloadMembers} />
+            <MemberRow key={`${m.id}-${m.name}-${m.color}-${m.textColor}-${m.active}`} member={m} onChanged={reloadMembers} />
           ))}
         </ul>
         <form onSubmit={addMember} className="mt-3 flex gap-2">

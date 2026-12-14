@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router";
+import { memberTextColor } from "../../shared/colors";
 import { CalendarIcon, ListIcon, PollIcon, SettingsIcon, UserIcon } from "../components/Icons";
 import { MemberPicker } from "../components/MemberPicker";
 import { api } from "../lib/api";
@@ -79,8 +80,8 @@ function Layout() {
             title="Person wechseln"
           >
             <span
-              className="flex h-6 w-6 items-center justify-center rounded-full text-white"
-              style={{ backgroundColor: me?.color ?? "#78716c" }}
+              className="flex h-6 w-6 items-center justify-center rounded-full"
+              style={me ? { backgroundColor: me.color, color: memberTextColor(me.color, me.textColor) } : { backgroundColor: "#78716c", color: "#fff" }}
             >
               <UserIcon className="h-3.5 w-3.5" />
             </span>

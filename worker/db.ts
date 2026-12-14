@@ -1,15 +1,18 @@
 // Datenbankzugriffe, die von mehreren Routen gebraucht werden.
 import type { Booking, Level, Member, Participant, PollSummary } from "../shared/types";
 
-interface MemberRow {
+export interface MemberRow {
   id: number;
   name: string;
   color: string;
+  text_color: string | null;
   active: number;
 }
 
+export const MEMBER_COLUMNS = "id, name, color, text_color, active";
+
 export function toMember(r: MemberRow): Member {
-  return { id: r.id, name: r.name, color: r.color, active: r.active === 1 };
+  return { id: r.id, name: r.name, color: r.color, textColor: r.text_color, active: r.active === 1 };
 }
 
 interface BookingRow {
@@ -17,6 +20,7 @@ interface BookingRow {
   member_id: number;
   member_name: string;
   member_color: string;
+  member_text_color: string | null;
   start_date: string;
   end_date: string;
   status: "tentative" | "confirmed";
@@ -29,7 +33,7 @@ interface BookingRow {
 }
 
 const BOOKING_SELECT = `
-  SELECT b.id, b.member_id, m.name AS member_name, m.color AS member_color,
+  SELECT b.id, b.member_id, m.name AS member_name, m.color AS member_color, m.text_color AS member_text_color,
          b.start_date, b.end_date, b.status, b.persons, b.note,
          cb.name AS created_by_name, ub.name AS updated_by_name, b.created_at, b.updated_at
   FROM bookings b
@@ -43,6 +47,7 @@ function toBooking(r: BookingRow): Booking {
     memberId: r.member_id,
     memberName: r.member_name,
     memberColor: r.member_color,
+    memberTextColor: r.member_text_color,
     startDate: r.start_date,
     endDate: r.end_date,
     status: r.status,

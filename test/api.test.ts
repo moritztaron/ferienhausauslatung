@@ -1,6 +1,6 @@
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Booking, BookingSaveResult, PollSummary, PollView } from "../shared/types";
+import type { Booking, BookingSaveResult, Member, PollSummary, PollView } from "../shared/types";
 import { parseOpenHolidays, refreshSchoolHolidays } from "../worker/schoolHolidays";
 import { api, cookieFrom, createMember, familyLogin } from "./helpers";
 
@@ -96,6 +96,36 @@ describe("Mitglieder und Aufenthalte", () => {
     await createMember(cookie, "Moritz");
     const dup = await api("/api/members", { method: "POST", body: { name: "moritz", color: "#000000" }, cookie });
     expect(dup.status).toBe(409);
+  });
+
+  it("speichert eine eigene Schriftfarbe und setzt sie auf automatisch zurück", async () => {
+    const cookie = await familyLogin();
+    const gelb = await createMember(cookie, "Gelb", "#fde047");
+    const list = (await (await api("/api/members", { cookie })).json()) as Member[];
+    expect(list.find((m) => m.id === gelb.id)?.textColor).toBeNull();
+
+    const set = await api(`/api/members/${gelb.id}`, { method: "PATCH", cookie, body: { textColor: "#ffffff" } });
+    expect(set.status).toBe(200);
+    expect(((await set.json()) as Member).textColor).toBe("#ffffff");
+
+    // Andere Änderungen lassen die Schriftfarbe unverändert
+    const renamed = (await (await api(`/api/members/${gelb.id}`, { method: "PATCH", cookie, body: { name: "Gelbi" } })).json()) as Member;
+    expect(renamed).toMatchObject({ name: "Gelbi", color: "#fde047", textColor: "#ffffff" });
+
+    const booking = (await (
+      await api("/api/bookings", {
+        method: "POST",
+        cookie,
+        body: { memberId: gelb.id, startDate: "2026-08-01", endDate: "2026-08-03", status: "confirmed", persons: 1, actorId: gelb.id },
+      })
+    ).json()) as BookingSaveResult;
+    expect(booking.booking).toMatchObject({ memberColor: "#fde047", memberTextColor: "#ffffff" });
+
+    const reset = (await (await api(`/api/members/${gelb.id}`, { method: "PATCH", cookie, body: { textColor: null } })).json()) as Member;
+    expect(reset.textColor).toBeNull();
+
+    const invalid = await api(`/api/members/${gelb.id}`, { method: "PATCH", cookie, body: { textColor: "weiß" } });
+    expect(invalid.status).toBe(400);
   });
 
   it("speichert Aufenthalte und meldet Überschneidungen", async () => {

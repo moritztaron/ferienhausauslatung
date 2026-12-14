@@ -32,6 +32,8 @@ export interface Member {
   id: number;
   name: string;
   color: string;
+  /** Schriftfarbe auf der Personenfarbe; null = automatisch. */
+  textColor: string | null;
   active: boolean;
 }
 
@@ -42,6 +44,7 @@ export interface Booking {
   memberId: number;
   memberName: string;
   memberColor: string;
+  memberTextColor: string | null;
   startDate: string;
   endDate: string;
   status: BookingStatus;

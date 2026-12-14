@@ -5,20 +5,21 @@ import { MAX_POLL_DAYS } from "./types";
 
 const isoDate = z.string().refine(isISODate, "Ungültiges Datum");
 const name = z.string().trim().min(1, "Bitte einen Namen angeben").max(40, "Name ist zu lang");
+const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Ungültige Farbe");
 
 // ---------- Eingaben ----------
 
 export const memberInput = z.object({
   name,
-  color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Ungültige Farbe"),
+  color: hexColor,
+  textColor: hexColor.nullable().optional(),
 });
 
 export const memberPatch = z.object({
   name: name.optional(),
-  color: z
-    .string()
-    .regex(/^#[0-9a-fA-F]{6}$/)
-    .optional(),
+  color: hexColor.optional(),
+  /** null = zurück auf automatisch */
+  textColor: hexColor.nullable().optional(),
   active: z.boolean().optional(),
 });
 

@@ -7,7 +7,8 @@ Gemeinsamer Belegungskalender für das Ferienhaus der Familie, gehostet auf Clou
 
 **Familienbereich** (ein gemeinsamer Link, ein gemeinsames Passwort)
 
-- Monats- und Jahresansicht mit allen Aufenthalten – jede Person hat eine eigene Farbe.
+- Monats- und Jahresansicht mit allen Aufenthalten – jede Person hat eine eigene Farbe und Schriftfarbe
+  (automatisch gut lesbar oder unter *Einstellungen* selbst gewählt). Geplante Aufenthalte sind schraffiert.
 - Aufenthalt eintragen: im Kalender Anreisetag und Abreisetag antippen (oder „Eintragen“).
   Jeder Eintrag hat Status **geplant/unsicher** oder **fest**, Personenzahl und Notiz.
 - Überschneidungen sind erlaubt, werden aber beim Eintragen deutlich angezeigt.

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
+import { hatch } from "../../shared/colors";
 import { addDays, addMonths, startOfMonth, todayISO } from "../../shared/dates";
 import type { Booking, HolidayData } from "../../shared/types";
 import { BookingDialog, type BookingDraft } from "../components/BookingDialog";
@@ -142,7 +143,7 @@ export function CalendarPage() {
           <span className="inline-block h-3 w-5 rounded-full bg-stone-500" /> fest
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="inline-block h-3 w-5 rounded-full ring-1 ring-stone-500 ring-inset" style={{ backgroundImage: "repeating-linear-gradient(135deg, #78716c55 0 3px, transparent 3px 6px)" }} /> geplant
+          <span className="inline-block h-3 w-5 rounded-full ring-1 ring-stone-500 ring-inset" style={{ background: hatch("#78716c", 3) }} /> geplant
         </span>
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-3 w-5 rounded bg-sky-200" /> Schulferien NRW
