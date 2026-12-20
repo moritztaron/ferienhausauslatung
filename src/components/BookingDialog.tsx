@@ -39,6 +39,8 @@ export function BookingDialog({
   const [busy, setBusy] = useState(false);
 
   const validRange = isISODate(startDate) && isISODate(endDate) && endDate > startDate;
+  // Beim Bearbeiten eine andere Person gewählt: Das ist fast immer ein eigener, neuer Aufenthalt.
+  const otherMember = booking && memberId !== booking.memberId ? (members.find((m) => m.id === memberId)?.name ?? "") : null;
 
   useEffect(() => {
     if (!validRange) {
@@ -58,18 +60,20 @@ export function BookingDialog({
     };
   }, [startDate, endDate, validRange, booking?.id]);
 
-  async function save(e: FormEvent) {
+  async function save(e: FormEvent, mode: "auto" | "new" | "overwrite" = "auto") {
     e.preventDefault();
     setError("");
     if (!validRange) {
       setError("Die Abreise muss nach der Anreise liegen.");
       return;
     }
+    // Ohne ausdrückliche Wahl wird ein fremder Eintrag nie umgeschrieben.
+    const asNew = !booking || mode === "new" || (mode === "auto" && otherMember !== null);
     setBusy(true);
     try {
       const body = { memberId, startDate, endDate, status, persons, note, actorId: me?.id ?? null };
-      if (booking) await api.patch<BookingSaveResult>(`/api/bookings/${booking.id}`, body);
-      else await api.post<BookingSaveResult>("/api/bookings", body);
+      if (asNew) await api.post<BookingSaveResult>("/api/bookings", body);
+      else await api.patch<BookingSaveResult>(`/api/bookings/${booking.id}`, body);
       onSaved();
     } catch (err) {
       setError(errorMessage(err));
@@ -90,7 +94,7 @@ export function BookingDialog({
   }
 
   return (
-    <Modal title={booking ? "Aufenthalt bearbeiten" : "Aufenthalt eintragen"} onClose={onClose}>
+    <Modal title={booking ? `Aufenthalt von ${booking.memberName} bearbeiten` : "Aufenthalt eintragen"} onClose={onClose}>
       <form onSubmit={save} className="space-y-4">
         <Field label="Wer?">
           <select className={inputClass} value={memberId} onChange={(e) => setMemberId(Number(e.target.value))}>
@@ -101,6 +105,16 @@ export function BookingDialog({
             ))}
           </select>
         </Field>
+        {booking && otherMember !== null && (
+          <div className="-mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200" role="status">
+            <p className="flex items-center gap-1.5 font-medium">
+              <WarnIcon /> Das ist der Eintrag von {booking.memberName}.
+            </p>
+            <p className="mt-1">
+              Möchtest du einen eigenen Aufenthalt für {otherMember} eintragen? Dann bleibt der Eintrag von {booking.memberName} unverändert.
+            </p>
+          </div>
+        )}
         <div className="grid grid-cols-2 gap-3">
           <Field label="Anreise">
             <input
@@ -204,11 +218,23 @@ export function BookingDialog({
             <Button variant="secondary" onClick={onClose}>
               Abbrechen
             </Button>
-            <Button type="submit" disabled={busy || !memberId}>
-              Speichern
-            </Button>
+            {otherMember === null && (
+              <Button type="submit" disabled={busy || !memberId}>
+                Speichern
+              </Button>
+            )}
           </div>
         </div>
+        {booking && otherMember !== null && (
+          <div className="flex flex-col gap-2 sm:flex-row-reverse">
+            <Button type="submit" disabled={busy || !memberId}>
+              Als neuen Eintrag speichern
+            </Button>
+            <Button variant="secondary" disabled={busy || !memberId} onClick={(e) => save(e, "overwrite")}>
+              Eintrag von {booking.memberName} auf {otherMember} umschreiben
+            </Button>
+          </div>
+        )}
       </form>
     </Modal>
   );

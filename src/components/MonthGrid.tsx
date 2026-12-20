@@ -142,7 +142,10 @@ export function MonthGrid({
                   key={s.booking.id}
                   type="button"
                   onClick={() => onBookingClick(s.booking)}
-                  className={`pointer-events-auto mx-px flex items-center overflow-hidden px-1.5 text-left text-[11px] leading-none font-semibold whitespace-nowrap hover:brightness-95 ${
+                  // Während ein Anreisetag gewählt ist, gehen Tipps durch die Balken an den Tag darunter –
+                  // sonst öffnet ein Tipp auf den Abreisetag versehentlich einen fremden Eintrag zum Bearbeiten.
+                  tabIndex={selectionStart ? -1 : undefined}
+                  className={`${selectionStart ? "pointer-events-none" : "pointer-events-auto"} mx-px flex items-center overflow-hidden px-1.5 text-left text-[11px] leading-none font-semibold whitespace-nowrap hover:brightness-95 ${
                     s.openLeft ? "" : "rounded-l-full"
                   } ${s.openRight ? "" : "rounded-r-full"}`}
                   style={{ gridColumn: `${s.startCol + 1} / ${s.endCol + 1}`, gridRow: s.lane + 1, ...barStyle(s.booking) }}
